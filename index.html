@@ -651,7 +651,7 @@ function pick(e){
   const hit = ray.intersectObjects([...memories, ...photos])[0];
   if (!hit) return;
   const u = hit.object.userData;
-  if (memLocked()) openLocked(u.photo !== undefined ? (C.fotos[u.photo].video ? "Este video" : "Esta foto") : "Este recuerdo");
+  if (memLocked()) openLocked(u.photo !== undefined ? (C.fotos[u.photo].video ? "Este video" : "Esta foto") : "Este planeta");
   else if (u.photo !== undefined) openPhoto(u.photo, u.loaded); else openMemory(u.i);
 }
 /* ---------- songs card ---------- */
@@ -811,7 +811,7 @@ function openLocked(que){
   const falta = d > 0 ? `${d} ${d === 1 ? "día" : "días"} y ${h} ${h === 1 ? "hora" : "horas"}` : h > 0 ? `${h} ${h === 1 ? "hora" : "horas"} y ${mi} min` : `${mi} min`;
   const fecha = openAt.toLocaleDateString("es", {day:"numeric", month:"long"});
   $("#mTitle").textContent = "Todavía no se puede abrir 🔒";
-  $("#mText").textContent = `${que || "Este recuerdo"} se abre el ${fecha}. Faltan ${falta}. Paciencia, mi amor 💗`;
+  $("#mText").textContent = `${que || "Este planeta"} se abre el ${fecha}. Faltan ${falta}. Paciencia, mi amor 💗`;
   const ph = $("#mImg"); ph.className = "ph"; ph.innerHTML = ""; ph.style.display = "none";
   $("#memory").classList.remove("hide"); $("#close").focus({preventScroll:true});
 }
