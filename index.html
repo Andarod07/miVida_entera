@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0108">
+<title>Una Galaxia de Amor</title>
+<meta name="claude:search" content="Una galaxia de amor en 3D para celebrar 6 meses juntos: una pantalla con contraseña se abre a una galaxia espiral rosa de partículas con brazos rosas y verde oliva, polaroids flotantes para fotos, un corazón brillante encima, frases de amor flotando y recuerdos que se tocan para abrir un mensaje o una lista de canciones favoritas con fragmentos que se pueden escuchar. A 3D pink particle galaxy love page for a six-month anniversary, built with Three.js; drag to rotate, pinch to zoom, tap floating photos to read notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, a birthday gift opened at night.
+   IDEA: a private universe: you step through a card into a galaxy made of love notes.
+   PICTURE: a pink spiral galaxy in 3D with a particle heart rising from its core.
+   COLOUR and TYPE: near-black plum #0a0108, hot pink #ff2d95, blush #ffc2de; Playfair Display titles, Inter for small text.
+   LAYOUT: one full-screen 3D scene; intro card and memory cards float centred above it. */
+:root{color-scheme:dark;--bg:#0a0108;--pink:#ff2d95;--blush:#ffc2de;--ink:#fff3f8;--olive:#8f9d3e;--olive-l:#c9d48a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));transition:opacity .9s,visibility .9s}
+.overlay.hide{opacity:0;visibility:hidden}
+.card{width:min(380px,100%);padding:34px 26px 28px;border-radius:22px;text-align:center;background:linear-gradient(170deg,rgba(80,10,45,.85),rgba(25,3,15,.92));border:1px solid rgba(201,212,138,.35);box-shadow:0 0 60px rgba(255,45,149,.2),0 0 0 4px rgba(143,157,62,.08),0 30px 60px rgba(0,0,0,.6)}
+.card h1,.card h2{margin:0;font:700 clamp(30px,8vw,38px)/1.1 "Playfair Display",Georgia,serif;text-wrap:balance}
+.card h2{font-size:26px}
+.card p{margin:10px 0 0;color:#f3c9db;font-size:15px}
+.card .sub{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--olive-l)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.btn{margin-top:22px;padding:14px 26px;min-height:48px;border:0;border-radius:999px;background:linear-gradient(90deg,#ff5fa8,#ff2d95);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(255,45,149,.45);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+#lock{z-index:20;background:radial-gradient(circle at 50% 35%,#3a0822,#0a0108 72%)}
+.lockbox{display:grid;justify-items:center;gap:16px;text-align:center}
+.lockbox svg{width:52px;height:52px;filter:drop-shadow(0 0 14px rgba(255,45,149,.7));animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.lockbox h2{margin:0;font:700 26px/1.15 "Playfair Display",Georgia,serif}
+.lockbox p{margin:-8px 0 0;font-size:14px;color:#d98cb0}
+.pins{display:flex;gap:14px;height:14px;margin-top:4px}
+.pins i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,160,205,.55);transition:.15s}
+.pins i.on{background:var(--olive-l);border-color:var(--olive-l);box-shadow:0 0 12px var(--olive)}
+.pins.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:16px;margin-top:8px}
+.pad button{height:72px;border-radius:50%;border:1px solid rgba(255,140,200,.25);background:rgba(255,80,160,.08);color:#ffe3f0;font-size:26px;font-weight:500;transition:transform .1s,background .2s}
+.pad button:active{transform:scale(.92);background:rgba(255,45,149,.35)}
+.pad button:focus-visible{outline:2px solid var(--blush);outline-offset:3px}
+.pad .fn{background:transparent;border-color:transparent;font-size:15px;color:#d98cb0}
+.lhint{min-height:20px;font-size:13px;color:#d98cb0}
+#memory{background:rgba(5,0,4,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#memory .ph{width:100%;aspect-ratio:4/3;border-radius:14px;background:center/cover no-repeat;margin-bottom:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#memory .ph.vid{aspect-ratio:auto;background:#000;overflow:hidden}
+#memory .ph.vid video{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000}
+#memory .ph.empty{display:grid!important;place-items:center;align-content:center;gap:6px;background:linear-gradient(150deg,#5d6b22,#2f3810);border:2px dashed rgba(223,232,168,.55);color:#e8efbd;font-size:14px;padding:16px}
+#memory .ph.empty b{font:700 20px "Playfair Display",serif}
+#memory .ph.empty code{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+#memory p{white-space:pre-line;line-height:1.6}
+#memory .card.wide{width:min(440px,100%);padding-inline:0}
+#memory .card.wide h2,#memory .card.wide .sub{padding-inline:22px}
+#mSongs{display:none}
+.wide #mSongs{display:block}
+.wide #mText,.wide #mImg{display:none!important}
+#mSongs .sub{margin-top:6px}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 9% 16px;scroll-padding-inline:9%;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.song{flex:0 0 82%;scroll-snap-align:center;display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;background:linear-gradient(140deg,#2a0a1c,#151a06);box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(201,212,138,.25);color:#fff;text-align:left}
+.song.playing{box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(201,212,138,.6),0 0 24px rgba(255,45,149,.35)}
+.cover{position:relative;flex:none;width:72px;height:72px;border:0;padding:0;border-radius:10px;display:grid;place-items:center;font:700 30px "Playfair Display",serif;color:rgba(255,255,255,.35)}
+.cover .ic{position:absolute;inset:0;margin:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s}
+.cover .ic svg{width:16px;height:16px;fill:#2a0a1c}
+.cover:active .ic{transform:scale(.9)}
+.cover:focus-visible{outline:2px solid var(--olive-l);outline-offset:3px}
+.cover .pause,.playing .cover .play{display:none}.playing .cover .pause{display:block}
+.playing .cover::after{content:"";position:absolute;inset:-4px;border-radius:13px;border:2px solid var(--olive-l);animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.96)}to{opacity:0;transform:scale(1.08)}}
+.loading-a .cover .ic{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.song .info{flex:1}
+.song b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.song small{display:block;color:#e6b3cb;font-size:13px}
+.prog{height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--olive-l));border-radius:2px}
+.time{display:block;margin-top:4px;font-size:11px;color:var(--olive-l);font-variant-numeric:tabular-nums}
+.time.err{color:#ffb3c6}
+.sp{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#1ed760;text-decoration:none;min-height:24px}
+.sp::before{content:"";width:14px;height:14px;border-radius:50%;background:#1ed760 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4.5v7l5.5-3.5z' fill='%23000'/%3E%3C/svg%3E") center/100%}
+.snav{display:flex;justify-content:center;gap:12px}
+.snav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,150,200,.4);background:rgba(255,255,255,.06);color:#fff;font-size:20px;line-height:1}
+.dotsS{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.dotsS i{width:6px;height:6px;border-radius:50%;background:rgba(255,190,220,.35);transition:.2s}
+.dotsS i.on{background:var(--pink);width:16px;border-radius:3px}
+
+.hud{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;text-align:center;font-size:13px;color:rgba(214,224,160,.8);pointer-events:none;opacity:0;transition:opacity 1s 3s}
+.hud.show{opacity:1}
+#mute{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,150,200,.35);background:rgba(30,4,18,.6);color:#ffc2de;display:none;font-size:18px}
+#mute.show{display:block}
+.loading{position:fixed;z-index:30;inset:auto 0 24px;padding:0 20px;text-align:center;font-size:13px;color:#b9849c}
+@media(prefers-reduced-motion:reduce){.overlay{transition:none}.lockbox svg{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Galaxia de amor en 3D: desliza para girar, toca los recuerdos"></canvas>
+
+<section class="overlay" id="lock" aria-label="Bloqueado">
+  <div class="lockbox">
+    <svg viewBox="0 0 32 29" aria-hidden="true"><path d="M16 29S0 19 0 8.5A8.3 8.3 0 0 1 16 4.6 8.3 8.3 0 0 1 32 8.5C32 19 16 29 16 29z" fill="#ff2d95"/></svg>
+    <h2 id="lTitle">Casi 6 meses juntos</h2>
+    <p id="lText">Escribe la contraseña para entrar a nuestro universo</p>
+    <div class="pins" id="pins" aria-live="polite"></div>
+    <div class="pad" id="pad"></div>
+    <div class="lhint" id="lhint"></div>
+  </div>
+</section>
+
+<section class="overlay hide" id="memory" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <div class="ph" id="mImg"></div>
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <div id="mSongs">
+      <p class="sub">Te dedico mi vida y estas canciones</p>
+      <div class="track" id="track" tabindex="0" aria-label="Canciones"></div>
+      <div class="snav"><button id="sPrev" aria-label="Canción anterior">&#8249;</button><button id="sNext" aria-label="Siguiente canción">&#8250;</button></div>
+      <div class="dotsS" id="sDots"></div>
+    </div>
+    <button class="btn" id="close">Cerrar &#9825;</button>
+  </div>
+</section>
+
+<div class="hud" id="hud">Toca los recuerdos que brillan · desliza para girar · pellizca para acercar</div>
+<button id="mute" aria-label="Silenciar música">&#9835;</button>
+
+<script>
+/* ================= EDITA ESTO ================= */
+window.CONFIG = {
+  // Contraseña de la pantalla de bloqueo ("" = sin contraseña)
+  contrasena: "0620",
+  pista: "Pista: Cuando tuvimos a Duvan Antonio (MMDD)",
+  // Música opcional: pon un .mp3 junto a esta página, p. ej. "musica.mp3" ("" = sin música)
+  musica: "musica.mp3",
+  // Las burbujas (recuerdos) y las polaroids (fotos y videos) quedan bloqueadas hasta esta fecha (año-mes-día, a las 00:00 de su celular).
+  // Pon "" para que estén abiertas siempre.
+  abrirRecuerdos: "2026-12-20",
+  musicaInicio: "2:45",   // desde dónde empieza la música (y desde dónde vuelve a empezar al terminar)
+  // Frases que flotan alrededor de la galaxia
+  frases: ["Casi 6 meses contigo Mi Amor","Te adoro","Feliz mesiversario","Me gusta todo de ti","Amor de mi vida entera","Medio año de nosotros","Mi universo favorito es el que comparto contigo","Te amo en todas las galaxias","Mi persona favorita","Contigo siempre"],
+  // Recuerdos que se pueden tocar. foto: archivo junto a la página, p. ej. "fotos/1.jpg" ("" = dibujo de corazón)
+  // Canciones: se abren al tocar el recuerdo con nota musical (tipo:"canciones")
+  //   audio:  archivo .mp3 de la canción en la carpeta "canciones" (para el botón ▶)
+  //   inicio / fin: la parte que quieres que suene, en "minuto:segundo" (p. ej. "1:05")
+  //                 si no pones fin, suenan 30 segundos desde el inicio
+  //   url:    (opcional) enlace de Spotify: Compartir > Copiar enlace de la canción
+  canciones: [
+    {titulo:"Y SI SOMOS NOVIOS???", artista:"PARDOPARDO", audio:"canciones/Y_SI_SOMOS_NOVIOS.mp3", inicio:"0:50", fin:"2:00", url:"https://open.spotify.com/track/1DG4eM5tQvuaBSEEO2NSlk?si=9e08731ee8cd4327"},
+    {titulo:"Butterflies", artista:"ASTN", audio:"canciones/ASTN_-_Butterflies.mp3", inicio:"0:40", fin:"1:16", url:"https://open.spotify.com/https://open.spotify.com/track/5ANJvS9JtBW9zbshrYjxQl?si=cfab67771c044e48search/Mi%20Persona%20Favorita%20Alejandro%20Sanz"},
+    {titulo:"We", artista:"Mac Miller", audio:"canciones/Mac_Miller_-_We_feat__CeeLo_Green.mp3", inicio:"2:01", fin:"2:45", url:"https://open.spotify.com/track/4k5UZm89ZX0YAHUp55zpt9?si=2f134ea717614753"},
+    {titulo:"Bemaste", artista:"Tiago", audio:"canciones/Tiago_PZK_-_Bemaste_Video_Oficial.mp3", inicio:"0:50", fin:"1:22", url:"https://open.spotify.com/track/4U9hiVJAVAxueEUFYFBiSc?si=cc74138319e24a9b"},
+    {titulo:"I'M SO IN LOVE WITH YOU", artista:"Kid laroi", audio:"canciones/The_Kid_LAROI_-_IM_SO_IN_LOVE_WITH_YOU_Official_Visualizer.mp3", inicio:"1:24", fin:"2:00", url:"https://open.spotify.com/track/5mSjVVGPv8zUsjfMuSxPRP?si=91971dcd3e494cd2"},
+    {titulo:"Mi Diosa Humana", artista:"Miguel Morales", audio:"canciones/Mi_Diosa_Humana_Miguel_Morales_-_Vdeo_Oficial.mp3", inicio:"0:32", fin:"1:30", url:"https://open.spotify.com/track/1TdS58WrPL19Mtk8iOq529?si=9aea1b9677dc48e0"}
+  ],
+  // Fotos que flotan como polaroids. Pon tus fotos en la carpeta "fotos" con estos nombres
+  // (si una foto no existe, se ve un espacio verde que dice "Tu foto aquí")
+  // Para un VIDEO usa video en vez de src:  {video:"fotos/aventuras.mp4", texto:"Aventuras"}
+  // Agrega sinSonido:true para que el video salga sin sonido (y la música de fondo sigue sonando)
+  fotos: [
+    {src:"fotos/NuestraPrimeraFoto.jpeg", texto:"Nuestra primera foto"},
+    {src:"fotos/Esediatanbonito.jpg", texto:"Ese día tan bonito"},
+    {src:"fotos/1.jpeg", texto:"Tú y yo"},
+    {src:"fotos/Milugarfavorito.jpeg", texto:"Mi lugar favorito"},
+    {src:"fotos/tuscaritas.jpeg", texto:"Tus caritas"},
+    {video:"fotos/nuestroHijito.mp4", texto:"Nuestro Hijito"},
+    {src:"fotos/Siemprejuntos.jpg", texto:"Siempre juntos"},
+    {video:"fotos/Parasiempre.mp4", texto:"Para siempre, mi deseo", sinSonido:true}  ],
+  recuerdos: [
+    {tipo:"canciones", titulo:"Eres la musica de mi vida"},
+    {foto:"", titulo:"Amor de mi Vida", texto:"Desde que llegaste, todo tiene más color. Gracias por cada risa, cada abrazo y cada día a tu lado."},
+    {foto:"", titulo:"6 Meses", texto:"Seis meses de risas, de abrazos y de aprender a querernos cada día un poquito más. Gracias por elegirme. Y esto apenas empieza."},
+    {foto:"", titulo:"Para Siempre", texto:"No sé qué nos traiga el futuro, pero sé que lo quiero vivir contigo. Te elijo hoy y siempre."},
+    {foto:"", titulo:"Nuestro primer día", texto:"Todavía recuerdo cómo me temblaban las manos. Ese día empezó mi historia favorita."},
+    {foto:"", titulo:"Eres mi hogar", texto:"Donde estés tú, ahí quiero estar yo."},
+    {foto:"", titulo:"Lo que viene", texto:"Si estos seis meses fueron así de bonitos, no me imagino todo lo que nos falta vivir juntos. Quiero todos los meses que vienen contigo."}
+  ]
+};
+/* ============================================== */
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const C = window.CONFIG;
+// Desde la fecha de abrirRecuerdos, los textos que empiezan con "Casi" lo pierden:
+// "Casi 6 meses juntos" -> "6 meses juntos", "Casi 6 meses contigo Mi Amor" -> "6 meses contigo Mi Amor"
+{
+  const d = C.abrirRecuerdos ? new Date(C.abrirRecuerdos + "T00:00:00") : null;
+  if (d && !isNaN(d) && Date.now() >= d.getTime()) {
+    const sinCasi = t => t.replace(/^\s*casi\s+/i, "");
+    C.frases = (C.frases || []).map(sinCasi);
+    const h = document.getElementById("lTitle"); if (h) h.textContent = sinCasi(h.textContent);
+  }
+}
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let unlocked = false, startGalaxy = null;
+const go = () => { unlocked = true; if (startGalaxy) startGalaxy(); };
+
+/* ---------- lock screen ---------- */
+{
+  const code = String(C.contrasena || "");
+  const lock = $("#lock");
+  if (!code) { lock.remove(); go(); }
+  else {
+    let entry = "";
+    $("#pins").innerHTML = "<i></i>".repeat(code.length);
+    $("#pad").innerHTML = ["1","2","3","4","5","6","7","8","9","pista","0","borrar"].map(k =>
+      k === "pista" ? `<button class="fn" data-k="pista">Pista</button>` :
+      k === "borrar" ? `<button class="fn" data-k="borrar">Borrar</button>` :
+      `<button data-k="${k}">${k}</button>`).join("");
+    const paint = () => [...$("#pins").children].forEach((d,i)=>d.classList.toggle("on", i < entry.length));
+    const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+    const press = k => {
+      if (lock.classList.contains("hide")) return;
+      if (k === "pista") { $("#lhint").textContent = C.pista || ""; return; }
+      if (k === "borrar") { entry = entry.slice(0,-1); paint(); return; }
+      if (entry.length >= code.length) return;
+      entry += k; paint(); buzz(8);
+      if (entry.length < code.length) return;
+      if (entry === code) { go(); setTimeout(() => { lock.classList.add("hide"); setTimeout(() => lock.remove(), 900); }, 150); return; }
+      setTimeout(() => {
+        const p = $("#pins"); p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
+        $("#lhint").textContent = "Casi… inténtalo otra vez"; buzz([40,40,40]);
+        setTimeout(() => { entry = ""; paint(); }, 400);
+      }, 180);
+    };
+    $("#pad").addEventListener("click", e => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
+    addEventListener("keydown", e => { if (!document.body.contains(lock)) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("borrar"); });
+  }
+}
+
+if (!window.THREE) {
+  document.body.insertAdjacentHTML("beforeend", '<p class="loading">No se pudo cargar la galaxia. Revisa tu conexión y vuelve a abrir la página.</p>');
+} else {
+const isPhone = Math.min(innerWidth, innerHeight) < 600;
+const canvas = $("#scene");
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x0a0108);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a0108, 0.018);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
+
+/* ---------- textures drawn on canvas ---------- */
+function glowTex(){
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), r = g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(.25,"rgba(255,255,255,.8)"); r.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+function heartPath(g, x, y, s){
+  g.beginPath(); g.moveTo(x, y+s*.35);
+  g.bezierCurveTo(x-s*.9, y-s*.25, x-s*.45, y-s*.95, x, y-s*.45);
+  g.bezierCurveTo(x+s*.45, y-s*.95, x+s*.9, y-s*.25, x, y+s*.35);
+}
+function heartTex(color){
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"); g.shadowColor = color; g.shadowBlur = 12;
+  heartPath(g, 32, 36, 40); g.fillStyle = color; g.fill();
+  return new THREE.CanvasTexture(c);
+}
+function textTex(text, olive){
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  const fs = 64; g.font = `600 ${fs}px Inter, sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + 40;
+  c.width = w; c.height = fs + 40;
+  g.font = `600 ${fs}px Inter, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = olive ? "#8f9d3e" : "#ff2d95"; g.shadowBlur = 18; g.fillStyle = olive ? "#e8efbd" : "#ffd3e8";
+  g.fillText(text, w/2, c.height/2);
+  const t = new THREE.CanvasTexture(c); t.userData = {aspect: w / c.height}; return t;
+}
+function memoryTex(img, note, locked){
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.save(); g.beginPath(); g.arc(S/2,S/2,S/2-14,0,Math.PI*2); g.clip();
+  if (img) {
+    const k = Math.max(S/img.width, S/img.height);
+    g.drawImage(img, (S-img.width*k)/2, (S-img.height*k)/2, img.width*k, img.height*k);
+  } else {
+    const r = g.createRadialGradient(S*.4,S*.35,10,S/2,S/2,S/2);
+    r.addColorStop(0,"#ffb3d6"); r.addColorStop(1,"#7a0a40");
+    g.fillStyle = r; g.fillRect(0,0,S,S);
+    g.fillStyle = "#fff";
+    if (note) {
+      g.beginPath(); g.ellipse(96,172,24,18,-.4,0,6.283); g.ellipse(170,154,24,18,-.4,0,6.283); g.fill();
+      g.fillRect(114,76,12,98); g.fillRect(188,58,12,98);
+      g.beginPath(); g.moveTo(114,76); g.lineTo(200,58); g.lineTo(200,84); g.lineTo(114,102); g.closePath(); g.fill();
+    } else { heartPath(g, S/2, S/2+14, 120); g.fill(); }
+  }
+  if (locked) {
+    g.fillStyle = "rgba(20,4,14,.62)"; g.fillRect(0,0,S,S);
+    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = 14; g.lineCap = "round";
+    g.beginPath(); g.arc(S/2, 112, 30, Math.PI, 0); g.lineTo(S/2+30, 130); g.moveTo(S/2-30, 130); g.lineTo(S/2-30, 112); g.stroke();
+    g.beginPath(); g.roundRect ? g.roundRect(S/2-50, 126, 100, 76, 14) : g.rect(S/2-50, 126, 100, 76); g.fill();
+    g.fillStyle = "#7a0a40"; g.beginPath(); g.arc(S/2, 156, 10, 0, 6.283); g.fill(); g.fillRect(S/2-4, 158, 8, 22);
+  }
+  g.restore();
+  g.lineWidth = 8; g.strokeStyle = locked ? "#c9d48a" : "#ff8fc6"; g.shadowColor = "#ff2d95"; g.shadowBlur = 16;
+  g.beginPath(); g.arc(S/2,S/2,S/2-14,0,Math.PI*2); g.stroke();
+  return new THREE.CanvasTexture(c);
+}
+const dot = glowTex();
+
+/* ---------- galaxy ---------- */
+const galaxy = new THREE.Group(); scene.add(galaxy);
+const N = isPhone ? 16000 : 28000, R = 14, ARMS = 4;
+const target = new Float32Array(N*3), start = new Float32Array(N*3), pos = new Float32Array(N*3), col = new Float32Array(N*3);
+const cIn = new THREE.Color("#fff0f7"), cMid = new THREE.Color("#ff4fa6"), cOut = new THREE.Color("#8a0045");
+const oMid = new THREE.Color("#b8c65a"), oOut = new THREE.Color("#4a571a");
+for (let i=0;i<N;i++){
+  const r = Math.pow(Math.random(), 1.6) * R;
+  const a = (i % ARMS) / ARMS * Math.PI*2 + r * 0.55;
+  const spread = (k) => Math.pow(Math.random(), 3) * (Math.random()<.5?1:-1) * k * (0.35 + r*0.09);
+  target[i*3]   = Math.cos(a)*r + spread(1);
+  target[i*3+1] = spread(.35) * (1.2 - r/R);
+  target[i*3+2] = Math.sin(a)*r + spread(1);
+  const u = Math.random()*Math.PI*2, v = Math.acos(2*Math.random()-1), d = 30 + Math.random()*40;
+  start[i*3] = d*Math.sin(v)*Math.cos(u); start[i*3+1] = d*Math.cos(v); start[i*3+2] = d*Math.sin(v)*Math.sin(u);
+  const olive = (i % ARMS) % 2 === 1 ? Math.random() < .85 : Math.random() < .12;
+  const mid = olive ? oMid : cMid, out = olive ? oOut : cOut;
+  const t = r / R, c = t < .3 ? cIn.clone().lerp(mid, t/.3) : mid.clone().lerp(out, (t-.3)/.7);
+  col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+}
+pos.set(reduce ? target : start);
+const gGeo = new THREE.BufferGeometry();
+gGeo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+gGeo.setAttribute("color", new THREE.BufferAttribute(col,3));
+const gMat = new THREE.PointsMaterial({size: isPhone ? .16 : .13, map:dot, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending});
+galaxy.add(new THREE.Points(gGeo, gMat));
+
+// bright core
+const core = new THREE.Sprite(new THREE.SpriteMaterial({map:dot, color:0xff7ab8, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+core.scale.set(7,7,1); galaxy.add(core);
+
+/* ---------- background stars ---------- */
+{
+  const M = 2500, p = new Float32Array(M*3);
+  for (let i=0;i<M;i++){ const u=Math.random()*6.283, v=Math.acos(2*Math.random()-1), d=80+Math.random()*120;
+    p[i*3]=d*Math.sin(v)*Math.cos(u); p[i*3+1]=d*Math.cos(v); p[i*3+2]=d*Math.sin(v)*Math.sin(u); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({size:.6, map:dot, color:0xffd6ea, transparent:true, opacity:.7, depthWrite:false, fog:false})));
+}
+
+/* ---------- particle heart + beam ---------- */
+const heart = new THREE.Group(); heart.position.y = 7.2; scene.add(heart);
+{
+  const H = isPhone ? 3500 : 5000, p = new Float32Array(H*3);
+  for (let i=0;i<H;i++){
+    const t = Math.random()*Math.PI*2, k = i < H*.55 ? 1 + (Math.random()-.5)*.06 : Math.sqrt(Math.random());
+    const x = 16*Math.pow(Math.sin(t),3), y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    p[i*3] = x*.19*k; p[i*3+1] = y*.19*k; p[i*3+2] = (Math.random()-.5)*.6*k;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p,3));
+  heart.add(new THREE.Points(g, new THREE.PointsMaterial({size:.14, map:dot, color:0xff3d9a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:dot, color:0xff2d95, transparent:true, opacity:.35, blending:THREE.AdditiveBlending, depthWrite:false}));
+  glow.scale.set(11,11,1); heart.add(glow);
+  const L = 900, lp = new Float32Array(L*3);
+  for (let i=0;i<L;i++){ const t = Math.random()*Math.PI*2, k = 1.25 + Math.random()*.12;
+    const x = 16*Math.pow(Math.sin(t),3), y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    lp[i*3] = x*.19*k; lp[i*3+1] = y*.19*k + .5; lp[i*3+2] = (Math.random()-.5)*.4; }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(lp,3));
+  heart.add(new THREE.Points(lg, new THREE.PointsMaterial({size:.1, map:dot, color:0xc9d48a, transparent:true, opacity:.8, depthWrite:false, blending:THREE.AdditiveBlending})));
+}
+const B = 500, beamPos = new Float32Array(B*3);
+for (let i=0;i<B;i++){ const a=Math.random()*6.283, r=Math.random()*.25; beamPos[i*3]=Math.cos(a)*r; beamPos[i*3+1]=Math.random()*5; beamPos[i*3+2]=Math.sin(a)*r; }
+const beamGeo = new THREE.BufferGeometry(); beamGeo.setAttribute("position", new THREE.BufferAttribute(beamPos,3));
+scene.add(new THREE.Points(beamGeo, new THREE.PointsMaterial({size:.12, map:dot, color:0xd6e28e, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})));
+heart.visible = false;
+
+/* ---------- floating phrases ---------- */
+const words = new THREE.Group(); galaxy.add(words);
+C.frases.forEach((f,i)=>{
+  const t = textTex(f, i % 2 === 1), m = new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, opacity:0});
+  const s = new THREE.Sprite(m), h = isPhone ? 1.15 : .8;
+  s.scale.set(h*t.userData.aspect, h, 1);
+  const a = i / C.frases.length * Math.PI*2, r = 8 + (i%3)*2.2;
+  s.position.set(Math.cos(a)*r, .5 + (i%2)*.6, Math.sin(a)*r);
+  words.add(s);
+});
+
+/* ---------- small floating hearts ---------- */
+const hearts = [];
+const hTex = heartTex("#ff2d55"), hTexO = heartTex("#a4b44a");
+for (let i=0;i<40;i++){
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:i % 3 === 0 ? hTexO : hTex, transparent:true, depthWrite:false, opacity:0}));
+  const sz = .35 + Math.random()*.5; s.scale.set(sz,sz,1);
+  s.userData = {a:Math.random()*6.283, r:4+Math.random()*13, y:Math.random()*5-1, sp:.05+Math.random()*.15, ph:Math.random()*6};
+  scene.add(s); hearts.push(s);
+}
+
+/* ---------- memories (tappable) ---------- */
+const memories = [];
+const openAt = C.abrirRecuerdos ? new Date(C.abrirRecuerdos + "T00:00:00") : null;
+const memLocked = () => !!openAt && !isNaN(openAt) && Date.now() < openAt.getTime();
+let wasLocked = memLocked();
+const paintMem = s => { const m = C.recuerdos[s.userData.i]; s.material.map = memoryTex(s.userData.imgEl || null, m.tipo === "canciones", memLocked()); s.material.needsUpdate = true; };
+setInterval(() => { if (wasLocked && !memLocked()) { wasLocked = false; memories.forEach(paintMem); photos.forEach(paintPhoto); } }, 20000);
+C.recuerdos.forEach((m,i)=>{
+  const mat = new THREE.SpriteMaterial({map:memoryTex(null, m.tipo === "canciones", memLocked()), transparent:true, depthWrite:false, opacity:0});
+  const s = new THREE.Sprite(mat); const sz = isPhone ? 1.9 : 1.6; s.scale.set(sz,sz,1);
+  s.userData = {i, a: i / C.recuerdos.length * Math.PI*2 + .4, r: 6 + (i%2)*4.5, y: 1.6 + (i%3)*.9, ph: i};
+  if (m.foto) { const img = new Image(); img.onload = () => { s.userData.imgEl = img; s.userData.img = m.foto; paintMem(s); }; img.src = m.foto; }
+  scene.add(s); memories.push(s);
+});
+
+/* ---------- polaroid photos (placeholders until the file exists) ---------- */
+function polaroidTex(img, n, caption, isVid, locked){
+  const W = 256, H = 312, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#f4f1e2"; g.beginPath(); g.roundRect ? g.roundRect(0,0,W,H,10) : g.rect(0,0,W,H); g.fill();
+  const P = 16, S = W - P*2;
+  if (img) {
+    const iw = img.videoWidth || img.width, ih = img.videoHeight || img.height, k = Math.max(S/iw, S/ih);
+    g.save(); g.beginPath(); g.rect(P,P,S,S); g.clip();
+    if (locked) g.filter = "blur(10px)";
+    g.drawImage(img, P + (S-iw*k)/2, P + (S-ih*k)/2, iw*k, ih*k); g.filter = "none"; g.restore();
+    if (isVid && !locked) {
+      const cx = W/2, cy = P + S/2;
+      g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(cx, cy, 34, 0, 6.283); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.moveTo(cx-11, cy-17); g.lineTo(cx+19, cy); g.lineTo(cx-11, cy+17); g.fill();
+    }
+  } else {
+    const gr = g.createLinearGradient(P,P,P+S,P+S); gr.addColorStop(0,"#7d8c34"); gr.addColorStop(1,"#3a4414");
+    g.fillStyle = gr; g.fillRect(P,P,S,S);
+    g.fillStyle = "rgba(232,239,189,.9)"; g.beginPath(); g.arc(P+S*.7, P+S*.3, 18, 0, 6.283); g.fill();
+    g.fillStyle = "rgba(232,239,189,.55)"; g.beginPath(); g.moveTo(P, P+S*.78); g.lineTo(P+S*.32, P+S*.45); g.lineTo(P+S*.55, P+S*.7); g.lineTo(P+S*.72, P+S*.55); g.lineTo(P+S, P+S*.82); g.lineTo(P+S, P+S); g.lineTo(P, P+S); g.fill();
+    g.setLineDash([10,8]); g.lineWidth = 3; g.strokeStyle = "rgba(232,239,189,.7)"; g.strokeRect(P+8,P+8,S-16,S-16); g.setLineDash([]);
+    g.fillStyle = "#fff"; g.font = "600 22px Inter, sans-serif"; g.textAlign = "center"; g.fillText("Tu foto aquí", W/2, P+40);
+    g.font = "500 16px Inter, sans-serif"; g.fillText("#" + (n+1), W/2, P+64);
+  }
+  if (locked) {
+    const cx = W/2, cy = P + S/2 + 6;
+    g.fillStyle = "rgba(20,4,14,.6)"; g.fillRect(P,P,S,S);
+    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = 11; g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx-24, cy-6); g.lineTo(cx-24, cy-22); g.arc(cx, cy-22, 24, Math.PI, 0); g.lineTo(cx+24, cy-6); g.stroke();
+    g.beginPath(); g.roundRect ? g.roundRect(cx-40, cy-10, 80, 62, 12) : g.rect(cx-40, cy-10, 80, 62); g.fill();
+    g.fillStyle = "#4a571a"; g.beginPath(); g.arc(cx, cy+14, 8, 0, 6.283); g.fill(); g.fillRect(cx-3, cy+16, 6, 18);
+    g.fillStyle = "#fff"; g.font = "600 17px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillText("Se abre el " + openAt.getDate() + "/" + (openAt.getMonth()+1), cx, P + S - 14);
+  }
+  g.fillStyle = "#4a571a"; g.font = "600 19px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  let t = caption || ""; while (t && g.measureText(t).width > W - 24) t = t.slice(0,-2);
+  if (t !== (caption||"")) t = t.trimEnd() + "…";
+  g.fillText(t, W/2, H - 24);
+  return new THREE.CanvasTexture(c);
+}
+const photos = [];
+const paintPhoto = s => { const u = s.userData, f = C.fotos[u.photo]; s.material.map = polaroidTex(u.imgEl || null, u.photo, f.texto, !!f.video, memLocked()); s.material.needsUpdate = true; };
+(C.fotos || []).forEach((f,j)=>{
+  const mat = new THREE.SpriteMaterial({map:polaroidTex(null, j, f.texto, false, memLocked()), transparent:true, depthWrite:false, opacity:0});
+  const s = new THREE.Sprite(mat), h = isPhone ? 3.1 : 2.4; s.scale.set(h*256/312, h, 1);
+  mat.rotation = (j % 2 ? 1 : -1) * (.05 + (j % 3) * .04);
+  s.userData = {photo:j, a: j / C.fotos.length * Math.PI*2 + .9, r: 12.5 + (j % 2) * 2.5, y: 3.2 + (j % 3) * 1.1, ph: j * 1.7, h, loaded:false};
+  if (f.video) {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.addEventListener("loadeddata", () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch(e){} }, {once:true});
+    v.addEventListener("seeked", () => {
+      const snap = document.createElement("canvas"); snap.width = v.videoWidth; snap.height = v.videoHeight; snap.getContext("2d").drawImage(v, 0, 0);
+      s.userData.imgEl = snap; s.userData.loaded = true; paintPhoto(s); v.removeAttribute("src"); v.load();
+    }, {once:true});
+    v.src = f.video;
+  } else if (f.src) { const img = new Image(); img.onload = () => { s.userData.imgEl = img; s.userData.loaded = true; paintPhoto(s); }; img.src = f.src; }
+  scene.add(s); photos.push(s);
+});
+
+/* ---------- camera controls (drag / pinch / wheel) ---------- */
+const view = {theta: .6, phi: 1.05, dist: isPhone ? 27 : 24};
+let autoSpin = true, idleT = 0;
+const ptrs = new Map(); let pinch0 = 0, dist0 = 0, moved = 0;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = 0;
+  if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = view.dist; } });
+canvas.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1){ view.theta -= dx*.006; view.phi = Math.min(1.45, Math.max(.25, view.phi - dy*.005)); moved += Math.abs(dx)+Math.abs(dy); }
+  else if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; view.dist = Math.min(55, Math.max(10, dist0 * pinch0 / Math.hypot(a.x-b.x, a.y-b.y))); moved = 99; }
+  idleT = 0; autoSpin = false;
+});
+const up = e => { if (ptrs.size === 1 && moved < 8) pick(e); ptrs.delete(e.pointerId); };
+canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", e => ptrs.delete(e.pointerId));
+canvas.addEventListener("wheel", e => { e.preventDefault(); view.dist = Math.min(55, Math.max(10, view.dist * (1 + e.deltaY*.001))); }, {passive:false});
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e){
+  if (!entered) return;
+  ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects([...memories, ...photos])[0];
+  if (!hit) return;
+  const u = hit.object.userData;
+  if (memLocked()) openLocked(u.photo !== undefined ? (C.fotos[u.photo].video ? "Este video" : "Esta foto") : "Este recuerdo");
+  else if (u.photo !== undefined) openPhoto(u.photo, u.loaded); else openMemory(u.i);
+}
+/* ---------- songs card ---------- */
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tints = ["#ff2d95","#8f9d3e","#c9184a","#6b7a2a","#ff5fa8","#a4b44a"];
+const track = $("#track");
+const secs = v => { if (v === undefined || v === null || v === "") return null; if (typeof v === "number") return v; const p = String(v).split(":").map(Number); return p.reduce((a,b)=>a*60+b, 0); };
+const fmt = x => { x = Math.max(0, Math.round(x)); return Math.floor(x/60) + ":" + String(x%60).padStart(2,"0"); };
+const SONGS = (C.canciones||[]).map(s => { const st = secs(s.inicio) || 0, en = secs(s.fin); return {...s, st, en: en && en > st ? en : st + 30}; });
+const ICONS = '<svg class="play" viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg><svg class="pause" viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>';
+track.innerHTML = SONGS.map((s,i)=>`<div class="song" data-i="${i}">
+  ${s.audio
+    ? `<button class="cover" data-play="${i}" aria-label="Escuchar un fragmento de ${esc(s.titulo)}" style="background:linear-gradient(140deg,${tints[i%6]},#1a0410)">${esc((s.titulo||"?")[0])}<span class="ic">${ICONS}</span></button>`
+    : `<div class="cover" style="background:linear-gradient(140deg,${tints[i%6]},#1a0410);color:#fff">${esc((s.titulo||"?")[0])}</div>`}
+  <div class="info"><b>${esc(s.titulo)}</b><small>${esc(s.artista)}</small>
+    ${s.audio ? `<div class="prog"><i></i></div><span class="time">${fmt(0)} / ${fmt(s.en - s.st)}</span>` : ""}
+    ${s.url ? `<a class="sp" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir en Spotify</a>` : ""}
+  </div></div>`).join("");
+
+/* ---------- song preview player: plays only the chosen part ---------- */
+const pv = new Audio(); pv.preload = "none";
+let cur = -1, bgWasPlaying = false, raf = 0;
+const card = i => track.querySelector(`.song[data-i="${i}"]`);
+function paintProgress(){
+  if (cur < 0) return;
+  const s = SONGS[cur], c = card(cur), el = Math.max(0, pv.currentTime - s.st), len = s.en - s.st;
+  c.querySelector(".prog i").style.width = Math.min(100, el / len * 100) + "%";
+  c.querySelector(".time").textContent = `${fmt(el)} / ${fmt(len)}`;
+  try { pv.volume = Math.max(0, Math.min(1, el / .8, (s.en - pv.currentTime) / 1.5)); } catch(e){}
+  if (pv.currentTime >= s.en - .05) { stopPreview(true); return; }
+  raf = requestAnimationFrame(paintProgress);
+}
+function stopPreview(reset){
+  cancelAnimationFrame(raf);
+  if (cur >= 0) {
+    const c = card(cur); c.classList.remove("playing","loading-a");
+    if (reset) { c.querySelector(".prog i").style.width = "0%"; c.querySelector(".time").textContent = `${fmt(0)} / ${fmt(SONGS[cur].en - SONGS[cur].st)}`; }
+  }
+  pv.pause(); cur = -1;
+  if (bgWasPlaying && audio) { audio.play().catch(()=>{}); bgWasPlaying = false; }
+}
+function playPreview(i){
+  if (cur === i) { stopPreview(false); return; }
+  stopPreview(true);
+  const s = SONGS[i], c = card(i);
+  cur = i; c.classList.add("playing","loading-a");
+  if (audio && !audio.paused) { audio.pause(); bgWasPlaying = true; }
+  const want = new URL(s.audio, location.href).href;
+  if (pv.dataset.src !== want) { pv.src = `${s.audio}#t=${s.st},${s.en}`; pv.dataset.src = want; }
+  const seek = () => { try { if (pv.currentTime < s.st - .3 || pv.currentTime > s.en - .5) pv.currentTime = s.st; } catch(e){} };
+  if (pv.readyState >= 1) seek(); else pv.addEventListener("loadedmetadata", seek, {once:true});
+  pv.play().then(() => { if (cur !== i) return; seek(); c.classList.remove("loading-a"); paintProgress(); })
+    .catch(() => { if (cur !== i) return; const t = c.querySelector(".time"); stopPreview(false); t.classList.add("err"); t.textContent = "No se encontró " + s.audio; });
+}
+pv.addEventListener("error", () => { if (cur < 0) return; const i = cur, t = card(i).querySelector(".time"); stopPreview(false); t.classList.add("err"); t.textContent = "No se encontró " + SONGS[i].audio; });
+track.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) playPreview(+b.dataset.play); });
+track.addEventListener("scroll", () => { if (cur >= 0 && songAt() !== cur) stopPreview(true); }, {passive:true});
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPreview(false); });
+$("#sDots").innerHTML = "<i></i>".repeat(SONGS.length);
+const songAt = () => { const w = track.querySelector(".song"); return w ? Math.round(track.scrollLeft / (w.offsetWidth + 14)) : 0; };
+const paintDots = () => [...$("#sDots").children].forEach((d,i)=>d.classList.toggle("on", i === songAt()));
+const goSong = d => { const cards = track.querySelectorAll(".song"); const n = Math.max(0, Math.min(cards.length-1, songAt()+d)); cards[n]?.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"}); };
+track.addEventListener("scroll", paintDots, {passive:true});
+$("#sPrev").addEventListener("click", ()=>goSong(-1));
+$("#sNext").addEventListener("click", ()=>goSong(1));
+track.addEventListener("keydown", e => { if (e.key==="ArrowLeft") goSong(-1); if (e.key==="ArrowRight") goSong(1); });
+
+function openMemory(i){
+  const m = C.recuerdos[i];
+  const songs = m.tipo === "canciones";
+  $("#memory .card").classList.toggle("wide", songs);
+  if (songs) { track.scrollLeft = 0; paintDots(); }
+  $("#mTitle").textContent = m.titulo || ""; $("#mText").textContent = m.texto || "";
+  stopVideo(); const ph = $("#mImg"); ph.className = "ph"; ph.innerHTML = "";
+  if (m.foto) { ph.style.display = ""; ph.style.backgroundImage = `url("${encodeURI(m.foto)}")`; } else ph.style.display = "none";
+  $("#memory").classList.remove("hide"); (songs ? track : $("#close")).focus({preventScroll:true});
+}
+function openLocked(que){
+  stopVideo();
+  $("#memory .card").classList.remove("wide");
+  const ms = openAt.getTime() - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.ceil(ms % 36e5 / 6e4);
+  const falta = d > 0 ? `${d} ${d === 1 ? "día" : "días"} y ${h} ${h === 1 ? "hora" : "horas"}` : h > 0 ? `${h} ${h === 1 ? "hora" : "horas"} y ${mi} min` : `${mi} min`;
+  const fecha = openAt.toLocaleDateString("es", {day:"numeric", month:"long"});
+  $("#mTitle").textContent = "Todavía no se puede abrir 🔒";
+  $("#mText").textContent = `${que || "Este recuerdo"} se abre el ${fecha}. Faltan ${falta}. Paciencia, mi amor 💗`;
+  const ph = $("#mImg"); ph.className = "ph"; ph.innerHTML = ""; ph.style.display = "none";
+  $("#memory").classList.remove("hide"); $("#close").focus({preventScroll:true});
+}
+function openPhoto(j, loaded){
+  const f = C.fotos[j];
+  stopVideo();
+  $("#memory .card").classList.remove("wide");
+  $("#mTitle").textContent = f.texto || ""; $("#mText").textContent = "";
+  const ph = $("#mImg");
+  ph.style.display = "";
+  if (loaded && f.video) {
+    ph.className = "ph vid"; ph.style.backgroundImage = ""; ph.innerHTML = "";
+    const v = document.createElement("video"); v.src = f.video; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.loop = true; v.setAttribute("loop", "");
+    if (f.sinSonido) { v.muted = true; v.setAttribute("muted", ""); }
+    v.addEventListener("play", () => { if (!v.muted && audio && !audio.paused) { audio.pause(); vidBg = true; } });
+    ph.appendChild(v); v.play().catch(()=>{});
+  }
+  else if (loaded) { ph.className = "ph"; ph.innerHTML = ""; ph.style.backgroundImage = `url("${encodeURI(f.src)}")`; }
+  else { ph.className = "ph empty"; ph.style.backgroundImage = ""; ph.innerHTML = `<b>Tu ${f.video ? "video" : "foto"} aquí</b><span>Guárdalo como</span><code>${esc(f.video || f.src || "fotos/" + (j+1) + ".jpg")}</code>`; }
+  $("#memory").classList.remove("hide"); $("#close").focus({preventScroll:true});
+}
+let vidBg = false;
+const stopVideo = () => {
+  const v = $("#mImg video"); if (v) { v.pause(); v.remove(); }
+  if (vidBg && audio) { audio.play().catch(()=>{}); vidBg = false; }
+};
+const closeMemory = () => { stopPreview(true); stopVideo(); $("#memory").classList.add("hide"); };
+$("#close").addEventListener("click", closeMemory);
+$("#memory").addEventListener("click", e => { if (e.target.id === "memory") closeMemory(); });
+addEventListener("keydown", e => { if (e.key === "Escape") closeMemory(); });
+
+/* ---------- enter ---------- */
+let entered = false, t0 = 0, audio = null;
+startGalaxy = () => {
+  if (entered) return;
+  entered = true; t0 = clock.elapsedTime;
+  $("#hud").classList.add("show");
+  if (C.musica) {
+    const from = secs(C.musicaInicio) || 0;
+    audio = new Audio(from ? `${C.musica}#t=${from}` : C.musica);
+    const toStart = () => { try { if (Math.abs(audio.currentTime - from) > 1) audio.currentTime = from; } catch(e){} };
+    audio.addEventListener("loadedmetadata", toStart, {once:true});
+    audio.addEventListener("ended", () => { try { audio.currentTime = from; } catch(e){} audio.play().catch(()=>{}); });
+    audio.play().then(()=>{ toStart(); $("#mute").classList.add("show"); }).catch(()=>{});
+  }
+};
+if (unlocked) startGalaxy();
+$("#mute").addEventListener("click", () => { if (!audio) return; audio.muted = !audio.muted; $("#mute").style.opacity = audio.muted ? .45 : 1; });
+
+/* ---------- loop ---------- */
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w < h ? 72 : 58; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const clock = new THREE.Clock();
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+let formed = reduce;
+
+function frame(){
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  const k = entered ? Math.min(1, (t - t0) / 3.2) : 0, e = ease(k);
+
+  // particles converge into the spiral
+  if (!formed && entered){
+    for (let i=0;i<N*3;i++) pos[i] = start[i] + (target[i]-start[i]) * e;
+    gGeo.attributes.position.needsUpdate = true;
+    if (k >= 1) formed = true;
+  }
+  galaxy.rotation.y = t * .05;
+
+  // camera: fly in from high above, then orbit
+  idleT += dt; if (idleT > 4) autoSpin = true;
+  if (autoSpin && !reduce) view.theta += dt * .06;
+  const intro = entered ? e : 0;
+  const phi = view.phi * intro + .05 * (1-intro), dist = view.dist + (1-intro) * 40;
+  camera.position.set(dist*Math.sin(phi)*Math.sin(view.theta), dist*Math.cos(phi) + 2, dist*Math.sin(phi)*Math.cos(view.theta));
+  camera.lookAt(0, 3, 0);
+
+  // after forming: heart, beam, words, memories fade in
+  const show = entered ? Math.max(0, Math.min(1, (t - t0 - 2.4) / 1.5)) : 0;
+  heart.visible = show > 0;
+  heart.scale.setScalar(show * (1 + Math.sin(t*3)*.04 + Math.max(0, Math.sin(t*3 - 1))*.04));
+  heart.rotation.y = view.theta + Math.sin(t*.5) * .25;
+  for (let i=0;i<B;i++){ beamPos[i*3+1] = (beamPos[i*3+1] + dt*(1.5 + (i%5)*.3)) % 5; }
+  beamGeo.attributes.position.needsUpdate = true;
+  core.material.opacity = .7 + Math.sin(t*2)*.15;
+
+  words.children.forEach((s,i)=>{ s.material.opacity = show * .95; s.position.y = .5 + (i%2)*.6 + Math.sin(t + i)*.15; });
+  hearts.forEach(s=>{ const u = s.userData; u.a += dt*u.sp*.3; s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*.8+u.ph)*.4, Math.sin(u.a)*u.r); s.material.opacity = show*.85; });
+  photos.forEach(s=>{ const u = s.userData; u.a += dt*.025;
+    s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*.9+u.ph)*.35, Math.sin(u.a)*u.r);
+    s.material.opacity = show; });
+  memories.forEach(s=>{ const u = s.userData; u.a += dt*.04;
+    s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*1.2+u.ph)*.25, Math.sin(u.a)*u.r);
+    s.material.opacity = show; const pulse = (isPhone?1.9:1.6) * (1 + Math.sin(t*2.5+u.ph)*.06); s.scale.set(pulse,pulse,1); });
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+}
+}
+</script>
+</body>
+</html>
