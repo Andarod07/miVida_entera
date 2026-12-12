@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Una galaxia de amor en 3D para celebrar 6 meses juntos: una pantalla con contraseña se abre a una galaxia espiral rosa de partículas con brazos rosas y verde oliva, polaroids flotantes para fotos, un corazón brillante encima, frases de amor flotando y recuerdos que se tocan para abrir un mensaje o una lista de canciones favoritas con fragmentos que se pueden escuchar. A 3D pink particle galaxy love page for a six-month anniversary, built with Three.js; drag to rotate, pinch to zoom, tap floating photos to read notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, a birthday gift opened at night.
    IDEA: a private universe: you step through a card into a galaxy made of love notes.
@@ -92,6 +92,40 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlig
 .dotsS i{width:6px;height:6px;border-radius:50%;background:rgba(255,190,220,.35);transition:.2s}
 .dotsS i.on{background:var(--pink);width:16px;border-radius:3px}
 
+/* --- burbujas especiales --- */
+#mExtra:empty{display:none}
+#memory .card.letter{background:#f7f0e1 repeating-linear-gradient(transparent 0 31px,rgba(143,157,62,.16) 31px 32px);border-color:rgba(143,157,62,.55);box-shadow:0 0 60px rgba(255,45,149,.25),0 30px 60px rgba(0,0,0,.6)}
+#memory .card.letter h2{font:700 40px/1.1 Caveat,cursive;color:#8a1f4f}
+#memory .card.letter #mText{font:500 23px/1.4 Caveat,cursive;color:#3b2416;text-align:left;max-height:52vh;overflow-y:auto;margin-top:14px;padding-right:4px;cursor:pointer}
+.firma{margin-top:10px;text-align:right;font:700 25px/1.2 Caveat,cursive;color:#8a1f4f;opacity:0;transition:opacity 1s}
+.firma.on{opacity:1}
+.skip{margin-top:6px;font-size:12px;color:#8b6a52}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.cnt div{padding:12px 2px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(201,212,138,.3)}
+.cnt b{display:block;font:700 26px/1.1 "Playfair Display",serif;color:#fff;font-variant-numeric:tabular-nums}
+.cnt small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--olive-l)}
+.cntm{margin-top:14px;font:italic 600 18px "Playfair Display",serif;color:#ffd3e8}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -26px 0;padding:0 26px;scroll-padding-inline:26px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 100%;height:min(52vh,420px);margin:0;scroll-snap-align:center;border-radius:14px;overflow:hidden;background:#1a0610;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.gal img{display:block;width:100%;height:100%;object-fit:cover}
+.gal .miss{display:grid;place-items:center;align-content:center;gap:6px;height:100%;padding:16px;background:linear-gradient(150deg,#5d6b22,#2f3810);border:2px dashed rgba(223,232,168,.55);border-radius:14px;color:#e8efbd;font-size:14px}
+.gal .miss b{font:700 20px "Playfair Display",serif}
+.gal .miss code{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+.galn{margin-top:10px;font-size:12px;letter-spacing:.12em;color:var(--olive-l);font-variant-numeric:tabular-nums}
+.uni{display:grid;place-items:center;min-height:130px;margin-top:18px;padding:22px 18px;border-radius:16px;background:radial-gradient(circle at 25% 15%,rgba(255,45,149,.28),rgba(143,157,62,.14) 70%);border:1px solid rgba(201,212,138,.35);font:italic 600 19px/1.45 "Playfair Display",serif;color:#ffe9f3;transition:opacity .35s,transform .35s}
+.uni.out{opacity:0;transform:scale(.96)}
+.btn.ghost{display:block;margin:14px auto 0;background:transparent;border:1px solid var(--olive-l);box-shadow:none;color:var(--olive-l)}
+.voz{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(201,212,138,.3);text-align:left}
+.voz button{flex:none;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(135deg,#ff5fa8,#ff2d95);color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(255,45,149,.45)}
+.voz .wv{display:flex;align-items:center;gap:3px;height:26px}
+.voz .wv i{flex:1;border-radius:2px;background:rgba(255,190,220,.4);height:30%}
+.voz.on .wv i{background:var(--pink);animation:wv 1s ease-in-out infinite}
+.voz.on .wv i:nth-child(3n){animation-delay:-.3s}.voz.on .wv i:nth-child(3n+1){animation-delay:-.6s}
+@keyframes wv{50%{height:100%}}
+.voz .info{flex:1;min-width:0}
+#memory.low{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;place-items:end center}
+#memory.low .card{background:linear-gradient(170deg,rgba(80,10,45,.72),rgba(25,3,15,.82));padding:22px 22px 20px}
 .hud{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;text-align:center;font-size:13px;color:rgba(214,224,160,.8);pointer-events:none;opacity:0;transition:opacity 1s 3s}
 .hud.show{opacity:1}
 #mute{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,150,200,.35);background:rgba(30,4,18,.6);color:#ffc2de;display:none;font-size:18px}
@@ -119,6 +153,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlig
     <div class="ph" id="mImg"></div>
     <h2 id="mTitle"></h2>
     <p id="mText"></p>
+    <div id="mExtra"></div>
     <div id="mSongs">
       <p class="sub">Te dedico mi vida y estas canciones</p>
       <div class="track" id="track" tabindex="0" aria-label="Canciones"></div>
@@ -148,7 +183,7 @@ window.CONFIG = {
   // Texto grande que flota encima del corazón ("" = sin texto)
   tituloCorazon: "Te amo en cada lugar del multiverso",
   // Frases que flotan alrededor de la galaxia
-  frases: ["Casi 6 meses contigo Mi Amor","Te adoro","Feliz mesiversario","Me gusta todo de ti","Amor de mi vida entera","Medio año de nosotros","Mi universo favorito es el que comparto contigo","Te amo en todas las galaxias","Mi persona favorita","Contigo siempre"],
+  frases: ["Casi 6 meses contigo Mi Amor","Me encantas","Mi mundo entero","Me gusta todo de ti","Amor de mi vida entera","Casi medio año de nosotros","Mi universo favorito es el que comparto contigo","Te amo en todas las galaxias","Mi persona favorita","Contigo siempre"],
   // Recuerdos que se pueden tocar. foto: archivo junto a la página, p. ej. "fotos/1.jpg" ("" = dibujo de corazón)
   // Canciones: se abren al tocar el recuerdo con nota musical (tipo:"canciones")
   //   audio:  archivo .mp3 de la canción en la carpeta "canciones" (para el botón ▶)
@@ -176,13 +211,42 @@ window.CONFIG = {
     {video:"fotos/nuestroHijito.mp4", texto:"Nuestro Hijito"},
     {src:"fotos/Siemprejuntos.jpg", texto:"Siempre juntos"},
     {video:"fotos/Parasiempre.mp4", texto:"Para siempre, mi deseo", sinSonido:true}  ],
+  // Tipos de burbuja especiales (tipo:"..."):
+  //   canciones  -> la lista de canciones de arriba
+  //   carta      -> una carta que se escribe sola. Usa \n para saltar de línea. firma = el final de la carta
+  //   voz        -> nota de voz. audio = archivo de audio (p. ej. "voz/nota.mp3")
+  //   contador   -> cuenta en vivo desde la fecha "desde" (año-mes-díaThora:minutos)
+  //   galeria    -> muchas fotos que se pasan deslizando. fotos = lista de archivos
+  //   universos  -> cada vez que toca el botón sale otra frase de "frases"
+  //   estrella   -> la cámara viaja a una estrella con su nombre ("nombre")
   recuerdos: [
     {tipo:"canciones", titulo:"Eres la musica de mi vida"},
+    {tipo:"carta", titulo:"Una carta para ti",
+     texto:"Mi amor:\n\nSi pudiera viajar por todos los universos que existen, en cada uno te buscaría a ti. No importa cómo nos conociéramos ni dónde, sé que te volvería a elegir una y otra vez.\n\nGracias por estos meses llenos de risas, de abrazos, de planes y de días que se sienten como casa. Gracias por tu paciencia, por tu forma de mirarme y por hacer que todo sea más bonito solo por estar ahí.\n\nNo sé todo lo que nos trae el futuro, pero sí sé que lo quiero vivir contigo.\n\nTe amo hoy, mañana y en cada lugar del multiverso.",
+     firma:"Con todo mi amor ♡"},
     {foto:"", titulo:"Amor de mi Vida", texto:"Desde que llegaste, todo tiene más color. Gracias por cada risa, cada abrazo y cada día a tu lado."},
+    {tipo:"voz", titulo:"Escúchame", texto:"Te dejé algo para que lo escuches con calma. Dale play ♡", audio:"voz/nota.mp3"},
     {foto:"", titulo:"6 Meses", texto:"Seis meses de risas, de abrazos y de aprender a querernos cada día un poquito más. Gracias por elegirme. Y esto apenas empieza."},
+    {tipo:"contador", titulo:"Desde que te conocí", desde:"2026-04-01T20:00", texto:"Ese 1 de abril, como a las 8 de la noche, empezó todo. Y cada segundo desde entonces ha valido la pena."},
     {foto:"", titulo:"Para Siempre", texto:"No sé qué nos traiga el futuro, pero sé que lo quiero vivir contigo. Te elijo hoy y siempre."},
+    {tipo:"galeria", titulo:"Nuestros momentos", fotos:["galeria/1.jpg","galeria/2.jpg","galeria/3.jpg","galeria/4.jpg","galeria/5.jpg","galeria/6.jpg"]},
     {foto:"", titulo:"Nuestro primer día", texto:"Todavía recuerdo cómo me temblaban las manos. Ese día empezó mi historia favorita."},
+    {tipo:"universos", titulo:"En otro universo…", frases:[
+      "En otro universo nos conocimos de niños en un parque… y aun así supe que eras tú.",
+      "En otro universo somos dos gatos que comparten la misma ventana para ver la lluvia.",
+      "En otro universo soy una estrella, y tú la persona que me busca cada noche en el cielo.",
+      "En otro universo somos dos astronautas, y aun así peleamos por quién elige la música.",
+      "En otro universo hablamos idiomas distintos, pero nos entendemos con una sola mirada.",
+      "En otro universo soy un girasol, y tú eres mi sol.",
+      "En otro universo vivimos en una casita junto al mar, con Duvan Antonio durmiendo en el sofá.",
+      "En otro universo somos personajes de una película… y obviamente es de amor.",
+      "En otro universo nos conocimos a los 80 años, y aun así quise pasar contigo cada día que quedara.",
+      "En otro universo somos dos pingüinos, y te regalo la piedrita más bonita de toda la playa.",
+      "En otro universo no existe la gravedad, pero yo igual caigo por ti.",
+      "En todos los universos que existen, en todos, te elijo a ti."
+    ]},
     {foto:"", titulo:"Eres mi hogar", texto:"Donde estés tú, ahí quiero estar yo."},
+    {tipo:"estrella", titulo:"Una estrella para ti", nombre:"Majo", texto:"En medio de todo este universo encontré la estrella más bonita. Desde hoy lleva tu nombre, para que cada vez que mires al cielo sepas que alguien te ama infinitamente."},
     {foto:"", titulo:"Lo que viene", texto:"Si estos seis meses fueron así de bonitos, no me imagino todo lo que nos falta vivir juntos. Quiero todos los meses que vienen contigo."}
   ]
 };
@@ -281,7 +345,7 @@ function textTex(text, olive){
   g.fillText(text, w/2, c.height/2);
   const t = new THREE.CanvasTexture(c); t.userData = {aspect: w / c.height}; return t;
 }
-function memoryTex(img, note, locked){
+function memoryTex(img, kind, locked){
   const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d");
   g.save(); g.beginPath(); g.arc(S/2,S/2,S/2-14,0,Math.PI*2); g.clip();
@@ -290,10 +354,37 @@ function memoryTex(img, note, locked){
     g.drawImage(img, (S-img.width*k)/2, (S-img.height*k)/2, img.width*k, img.height*k);
   } else {
     const r = g.createRadialGradient(S*.4,S*.35,10,S/2,S/2,S/2);
-    r.addColorStop(0,"#ffb3d6"); r.addColorStop(1,"#7a0a40");
+    if (kind === "estrella") { r.addColorStop(0,"#fff0b8"); r.addColorStop(1,"#8a2a5a"); }
+    else if (kind && kind !== "canciones") { r.addColorStop(0,"#e3ecaa"); r.addColorStop(.35,"#ff9cca"); r.addColorStop(1,"#6e0a3c"); }
+    else { r.addColorStop(0,"#ffb3d6"); r.addColorStop(1,"#7a0a40"); }
     g.fillStyle = r; g.fillRect(0,0,S,S);
-    g.fillStyle = "#fff";
-    if (note) {
+    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = 12; g.lineCap = "round"; g.lineJoin = "round";
+    const C2 = S/2;
+    if (kind === "carta") {
+      g.strokeRect(62, 84, 132, 92); g.beginPath(); g.moveTo(62, 84); g.lineTo(C2, 140); g.lineTo(194, 84); g.stroke();
+      g.save(); g.translate(C2, 172); heartPath(g, 0, 0, 44); g.fillStyle = "#ff2d95"; g.fill(); g.restore();
+    } else if (kind === "voz") {
+      g.beginPath(); g.roundRect ? g.roundRect(C2-24, 52, 48, 92, 24) : g.rect(C2-24, 52, 48, 92); g.fill();
+      g.beginPath(); g.arc(C2, 112, 46, .15, Math.PI - .15); g.stroke();
+      g.beginPath(); g.moveTo(C2, 158); g.lineTo(C2, 190); g.moveTo(C2-28, 194); g.lineTo(C2+28, 194); g.stroke();
+    } else if (kind === "contador") {
+      g.beginPath(); g.arc(C2, C2+6, 66, 0, 6.283); g.stroke();
+      g.beginPath(); g.moveTo(C2, C2+6); g.lineTo(C2, C2-36); g.moveTo(C2, C2+6); g.lineTo(C2+30, C2+24); g.stroke();
+      g.beginPath(); g.arc(C2, C2+6, 8, 0, 6.283); g.fill();
+      g.fillRect(C2-14, 46, 28, 14);
+    } else if (kind === "galeria") {
+      g.save(); g.translate(C2+10, C2-8); g.rotate(.14); g.globalAlpha = .55; g.strokeRect(-56, -44, 112, 88); g.restore();
+      g.strokeRect(C2-66, C2-34, 116, 90);
+      g.beginPath(); g.moveTo(C2-60, C2+50); g.lineTo(C2-24, C2+6); g.lineTo(C2, C2+30); g.lineTo(C2+16, C2+16); g.lineTo(C2+44, C2+50); g.closePath(); g.fill();
+      g.beginPath(); g.arc(C2+22, C2-10, 11, 0, 6.283); g.fill();
+    } else if (kind === "universos") {
+      g.beginPath(); g.arc(C2, C2, 44, 0, 6.283); g.fill();
+      g.save(); g.translate(C2, C2); g.rotate(-.35); g.beginPath(); g.ellipse(0, 0, 86, 26, 0, .2, Math.PI - .2, true); g.stroke(); g.restore();
+      g.beginPath(); g.arc(62, 70, 6, 0, 6.283); g.arc(196, 186, 5, 0, 6.283); g.arc(190, 62, 4, 0, 6.283); g.fill();
+    } else if (kind === "estrella") {
+      g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI/2 + k * Math.PI/5, rr = k % 2 ? 34 : 82; g.lineTo(C2 + Math.cos(a)*rr, C2 + 8 + Math.sin(a)*rr); } g.closePath();
+      g.shadowColor = "#fff6c8"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
+    } else if (kind === "canciones") {
       g.beginPath(); g.ellipse(96,172,24,18,-.4,0,6.283); g.ellipse(170,154,24,18,-.4,0,6.283); g.fill();
       g.fillRect(114,76,12,98); g.fillRect(188,58,12,98);
       g.beginPath(); g.moveTo(114,76); g.lineTo(200,58); g.lineTo(200,84); g.lineTo(114,102); g.closePath(); g.fill();
@@ -307,7 +398,7 @@ function memoryTex(img, note, locked){
     g.fillStyle = "#7a0a40"; g.beginPath(); g.arc(S/2, 156, 10, 0, 6.283); g.fill(); g.fillRect(S/2-4, 158, 8, 22);
   }
   g.restore();
-  g.lineWidth = 8; g.strokeStyle = locked ? "#c9d48a" : "#ff8fc6"; g.shadowColor = "#ff2d95"; g.shadowBlur = 16;
+  g.lineWidth = 8; g.strokeStyle = locked ? "#c9d48a" : kind === "estrella" ? "#ffe9a8" : "#ff8fc6"; g.shadowColor = "#ff2d95"; g.shadowBlur = 16;
   g.beginPath(); g.arc(S/2,S/2,S/2-14,0,Math.PI*2); g.stroke();
   return new THREE.CanvasTexture(c);
 }
@@ -409,6 +500,31 @@ if (C.tituloCorazon) {
   }).catch(()=>{});
 }
 
+/* ---------- her star ---------- */
+const starCfg = C.recuerdos.find(m => m.tipo === "estrella");
+let star = null, starLabel = null, starMode = false, starK = 0, starFound = false;
+try { starFound = localStorage.getItem("galaxia-estrella") === "1"; } catch(e){}
+if (starCfg) {
+  const fc = document.createElement("canvas"); fc.width = fc.height = 128; const fg = fc.getContext("2d");
+  const rg = fg.createRadialGradient(64,64,0,64,64,64); rg.addColorStop(0,"rgba(255,255,255,1)"); rg.addColorStop(.12,"rgba(255,246,200,.95)"); rg.addColorStop(.35,"rgba(255,180,120,.25)"); rg.addColorStop(1,"rgba(255,120,180,0)");
+  fg.fillStyle = rg; fg.fillRect(0,0,128,128);
+  const ln = (x0,y0,x1,y1) => { const lg = fg.createLinearGradient(x0,y0,x1,y1); lg.addColorStop(0,"rgba(255,250,220,0)"); lg.addColorStop(.5,"rgba(255,250,220,.95)"); lg.addColorStop(1,"rgba(255,250,220,0)"); fg.strokeStyle = lg; fg.lineWidth = 2.5; fg.beginPath(); fg.moveTo(x0,y0); fg.lineTo(x1,y1); fg.stroke(); };
+  ln(0,64,128,64); ln(64,0,64,128);
+  star = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(fc), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0}));
+  star.position.set(11.5, 8.2, -9.5); star.scale.set(2.6, 2.6, 1); scene.add(star);
+  const nm = starCfg.nombre || "", font = `italic 700 80px "Playfair Display", serif`;
+  const lc = document.createElement("canvas"), lg2 = lc.getContext("2d"); lg2.font = font;
+  const LW = Math.ceil(lg2.measureText(nm).width) + 160, LH = 140; lc.width = LW; lc.height = LH;
+  const drawName = () => { lg2.clearRect(0,0,LW,LH); lg2.font = font; lg2.textAlign = "center"; lg2.textBaseline = "middle";
+    lg2.shadowColor = "#ffcf7a"; lg2.shadowBlur = 24; lg2.fillStyle = "#fff4d6"; lg2.fillText(nm, LW/2, LH/2); lg2.shadowBlur = 6; lg2.fillText(nm, LW/2, LH/2); };
+  drawName();
+  const ltex = new THREE.CanvasTexture(lc);
+  if (document.fonts && document.fonts.load) document.fonts.load(font).then(() => { drawName(); ltex.needsUpdate = true; }).catch(()=>{});
+  starLabel = new THREE.Sprite(new THREE.SpriteMaterial({map:ltex, transparent:true, depthWrite:false, opacity:0}));
+  const lh = isPhone ? 1.3 : 1.05; starLabel.scale.set(lh * LW / LH, lh, 1);
+  starLabel.position.copy(star.position).add(new THREE.Vector3(0, 1.6, 0)); scene.add(starLabel);
+}
+
 /* ---------- floating phrases ---------- */
 const words = new THREE.Group(); galaxy.add(words);
 C.frases.forEach((f,i)=>{
@@ -435,12 +551,12 @@ const memories = [];
 const openAt = C.abrirRecuerdos ? new Date(C.abrirRecuerdos + "T00:00:00") : null;
 const memLocked = () => !!openAt && !isNaN(openAt) && Date.now() < openAt.getTime();
 let wasLocked = memLocked();
-const paintMem = s => { const m = C.recuerdos[s.userData.i]; s.material.map = memoryTex(s.userData.imgEl || null, m.tipo === "canciones", memLocked()); s.material.needsUpdate = true; };
+const paintMem = s => { const m = C.recuerdos[s.userData.i]; s.material.map = memoryTex(s.userData.imgEl || null, m.tipo, memLocked()); s.material.needsUpdate = true; };
 setInterval(() => { if (wasLocked && !memLocked()) { wasLocked = false; memories.forEach(paintMem); photos.forEach(paintPhoto); } }, 20000);
 C.recuerdos.forEach((m,i)=>{
-  const mat = new THREE.SpriteMaterial({map:memoryTex(null, m.tipo === "canciones", memLocked()), transparent:true, depthWrite:false, opacity:0});
+  const mat = new THREE.SpriteMaterial({map:memoryTex(null, m.tipo, memLocked()), transparent:true, depthWrite:false, opacity:0});
   const s = new THREE.Sprite(mat); const sz = isPhone ? 1.9 : 1.6; s.scale.set(sz,sz,1);
-  s.userData = {i, a: i / C.recuerdos.length * Math.PI*2 + .4, r: 6 + (i%2)*4.5, y: 1.6 + (i%3)*.9, ph: i};
+  s.userData = {i, a: i / C.recuerdos.length * Math.PI*2 + .4, r: 6 + (i%3)*2.6, y: 1.4 + (i%4)*.75, ph: i};
   if (m.foto) { const img = new Image(); img.onload = () => { s.userData.imgEl = img; s.userData.img = m.foto; paintMem(s); }; img.src = m.foto; }
   scene.add(s); memories.push(s);
 });
@@ -513,7 +629,7 @@ const ptrs = new Map(); let pinch0 = 0, dist0 = 0, moved = 0;
 canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = 0;
   if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); dist0 = view.dist; } });
 canvas.addEventListener("pointermove", e => {
-  const p = ptrs.get(e.pointerId); if (!p) return;
+  const p = ptrs.get(e.pointerId); if (!p || starMode) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (ptrs.size === 1){ view.theta -= dx*.006; view.phi = Math.min(1.45, Math.max(.25, view.phi - dy*.005)); moved += Math.abs(dx)+Math.abs(dy); }
   else if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; view.dist = Math.min(55, Math.max(10, dist0 * pinch0 / Math.hypot(a.x-b.x, a.y-b.y))); moved = 99; }
@@ -525,7 +641,7 @@ canvas.addEventListener("wheel", e => { e.preventDefault(); view.dist = Math.min
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e){
-  if (!entered) return;
+  if (!entered || starMode) return;
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects([...memories, ...photos])[0];
@@ -599,18 +715,93 @@ $("#sPrev").addEventListener("click", ()=>goSong(-1));
 $("#sNext").addEventListener("click", ()=>goSong(1));
 track.addEventListener("keydown", e => { if (e.key==="ArrowLeft") goSong(-1); if (e.key==="ArrowRight") goSong(1); });
 
+let typeT = 0, cntT = 0, starT = 0;
+const vz = new Audio(); vz.preload = "none"; let vzBg = false;
+const stopVoice = () => { vz.pause(); if (vzBg && audio) { audio.play().catch(()=>{}); vzBg = false; } };
+function resetCard(){
+  clearInterval(typeT); clearInterval(cntT); clearTimeout(starT); stopVoice();
+  $("#memory").classList.remove("low"); $("#memory .card").classList.remove("letter");
+  $("#mExtra").innerHTML = "";
+}
+const pad2 = n => String(n).padStart(2, "0");
+function buildSpecial(m){
+  const x = $("#mExtra"), tp = m.tipo;
+  if (tp === "carta") {
+    $("#memory .card").classList.add("letter");
+    const full = m.texto || "", el = $("#mText"); let n = 0; el.textContent = "";
+    x.innerHTML = `<div class="firma">${esc(m.firma || "")}</div><div class="skip">Toca la carta para verla completa</div>`;
+    const done = () => { clearInterval(typeT); el.textContent = full; x.querySelector(".firma").classList.add("on"); const k = x.querySelector(".skip"); if (k) k.remove(); };
+    if (reduce) done(); else typeT = setInterval(() => { n += 1; el.textContent = full.slice(0, n); el.scrollTop = el.scrollHeight; if (n >= full.length) done(); }, 32);
+    el.onclick = done;
+  } else if (tp === "voz") {
+    x.innerHTML = `<div class="voz"><button aria-label="Reproducir nota de voz">&#9654;</button><div class="info"><div class="wv">${"<i></i>".repeat(22)}</div><div class="prog"><i></i></div><span class="time">0:00</span></div></div>`;
+    const box = x.querySelector(".voz"), b = box.querySelector("button"), bar = box.querySelector(".prog i"), tm = box.querySelector(".time");
+    const want = new URL(m.audio || "", location.href).href;
+    if (vz.src !== want) vz.src = m.audio || "";
+    vz.currentTime = 0;
+    const paint = () => { const d = vz.duration || 0; bar.style.width = d ? (vz.currentTime / d * 100) + "%" : "0%"; tm.textContent = fmt(vz.currentTime) + (d ? " / " + fmt(d) : ""); };
+    vz.ontimeupdate = paint; vz.onloadedmetadata = paint;
+    vz.onplay = () => { box.classList.add("on"); b.innerHTML = "&#10074;&#10074;"; if (audio && !audio.paused) { audio.pause(); vzBg = true; } };
+    vz.onpause = () => { box.classList.remove("on"); b.innerHTML = "&#9654;"; };
+    vz.onended = () => { stopVoice(); vz.currentTime = 0; paint(); };
+    vz.onerror = () => { if (!$("#mExtra .voz")) return; tm.classList.add("err"); tm.textContent = "Falta el audio: guárdalo como " + (m.audio || "voz/nota.mp3"); };
+    b.onclick = () => { if (vz.paused) vz.play().catch(() => vz.onerror()); else stopVoice(); };
+  } else if (tp === "contador") {
+    const from = new Date(m.desde || "2026-04-01T20:00");
+    x.innerHTML = `<div class="cnt"><div><b data-k="d">0</b><small>días</small></div><div><b data-k="h">00</b><small>horas</small></div><div><b data-k="m">00</b><small>min</small></div><div><b data-k="s">00</b><small>seg</small></div></div><div class="cntm"></div>`;
+    const tick = () => {
+      const now = new Date(), ms = Math.max(0, now - from);
+      const q = k => x.querySelector(`[data-k="${k}"]`);
+      q("d").textContent = Math.floor(ms / 864e5); q("h").textContent = pad2(Math.floor(ms % 864e5 / 36e5));
+      q("m").textContent = pad2(Math.floor(ms % 36e5 / 6e4)); q("s").textContent = pad2(Math.floor(ms % 6e4 / 1e3));
+      let mo = (now.getFullYear() - from.getFullYear()) * 12 + now.getMonth() - from.getMonth();
+      const anchor = new Date(from); anchor.setMonth(from.getMonth() + mo); if (anchor > now) { mo--; anchor.setMonth(anchor.getMonth() - 1); }
+      const dd = Math.floor((now - anchor) / 864e5);
+      x.querySelector(".cntm").textContent = `${mo} ${mo === 1 ? "mes" : "meses"} y ${dd} ${dd === 1 ? "día" : "días"} conociéndote ♡`;
+    };
+    tick(); cntT = setInterval(tick, 1000);
+  } else if (tp === "galeria") {
+    const list = m.fotos || [];
+    x.innerHTML = `<div class="gal" tabindex="0" aria-label="Galería de fotos">${list.map((f, k) => `<figure><img loading="lazy" alt="Foto ${k+1}" src="${esc(f)}"></figure>`).join("")}</div><div class="galn"></div>`;
+    const gal = x.querySelector(".gal"), num = x.querySelector(".galn");
+    gal.querySelectorAll("img").forEach((im, k) => im.onerror = () => { im.parentNode.innerHTML = `<div class="miss"><b>Foto ${k+1}</b><span>Guárdala como</span><code>${esc(list[k])}</code></div>`; });
+    const at = () => { num.textContent = list.length ? `${Math.round(gal.scrollLeft / gal.clientWidth) + 1} / ${list.length}` : "Agrega fotos en la lista de la galería"; };
+    gal.addEventListener("scroll", at, {passive:true}); at();
+  } else if (tp === "universos") {
+    const fr = m.frases || []; let k = 0;
+    x.innerHTML = `<div class="uni" aria-live="polite"></div><button class="btn ghost">Otro universo &#10024;</button>`;
+    const box = x.querySelector(".uni"); box.textContent = fr[0] || "";
+    x.querySelector("button").onclick = () => { if (!fr.length) return; k = (k + 1) % fr.length; box.classList.add("out"); setTimeout(() => { box.textContent = fr[k]; box.classList.remove("out"); }, 330); };
+  }
+}
+function openStar(i){
+  const m = C.recuerdos[i];
+  resetCard(); stopVideo();
+  starMode = true; autoSpin = false;
+  starT = setTimeout(() => {
+    if (!starMode) return;
+    starFound = true; try { localStorage.setItem("galaxia-estrella", "1"); } catch(e){}
+    $("#memory .card").classList.remove("wide");
+    $("#mTitle").textContent = m.titulo || ""; $("#mText").textContent = m.texto || "";
+    const ph = $("#mImg"); ph.className = "ph"; ph.innerHTML = ""; ph.style.display = "none";
+    $("#memory").classList.add("low"); $("#memory").classList.remove("hide"); $("#close").focus({preventScroll:true});
+  }, reduce ? 50 : 2400);
+}
 function openMemory(i){
   const m = C.recuerdos[i];
+  if (m.tipo === "estrella") { openStar(i); return; }
+  resetCard();
   const songs = m.tipo === "canciones";
   $("#memory .card").classList.toggle("wide", songs);
   if (songs) { track.scrollLeft = 0; paintDots(); }
   $("#mTitle").textContent = m.titulo || ""; $("#mText").textContent = m.texto || "";
   stopVideo(); const ph = $("#mImg"); ph.className = "ph"; ph.innerHTML = "";
   if (m.foto) { ph.style.display = ""; ph.style.backgroundImage = `url("${encodeURI(m.foto)}")`; } else ph.style.display = "none";
+  buildSpecial(m);
   $("#memory").classList.remove("hide"); (songs ? track : $("#close")).focus({preventScroll:true});
 }
 function openLocked(que){
-  stopVideo();
+  stopVideo(); resetCard();
   $("#memory .card").classList.remove("wide");
   const ms = openAt.getTime() - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.ceil(ms % 36e5 / 6e4);
   const falta = d > 0 ? `${d} ${d === 1 ? "día" : "días"} y ${h} ${h === 1 ? "hora" : "horas"}` : h > 0 ? `${h} ${h === 1 ? "hora" : "horas"} y ${mi} min` : `${mi} min`;
@@ -622,7 +813,7 @@ function openLocked(que){
 }
 function openPhoto(j, loaded){
   const f = C.fotos[j];
-  stopVideo();
+  stopVideo(); resetCard();
   $("#memory .card").classList.remove("wide");
   $("#mTitle").textContent = f.texto || ""; $("#mText").textContent = "";
   const ph = $("#mImg");
@@ -643,7 +834,7 @@ const stopVideo = () => {
   const v = $("#mImg video"); if (v) { v.pause(); v.remove(); }
   if (vidBg && audio) { audio.play().catch(()=>{}); vidBg = false; }
 };
-const closeMemory = () => { stopPreview(true); stopVideo(); $("#memory").classList.add("hide"); };
+const closeMemory = () => { stopPreview(true); stopVideo(); stopVoice(); clearInterval(typeT); clearInterval(cntT); clearTimeout(starT); starMode = false; $("#memory").classList.add("hide"); };
 $("#close").addEventListener("click", closeMemory);
 $("#memory").addEventListener("click", e => { if (e.target.id === "memory") closeMemory(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeMemory(); });
@@ -691,26 +882,39 @@ function frame(){
   const intro = entered ? e : 0;
   const phi = view.phi * intro + .05 * (1-intro), dist = view.dist + (1-intro) * 40;
   camera.position.set(dist*Math.sin(phi)*Math.sin(view.theta), dist*Math.cos(phi) + 2, dist*Math.sin(phi)*Math.cos(view.theta));
-  camera.lookAt(0, 3, 0);
+  starK = Math.max(0, Math.min(1, starK + (starMode ? dt : -dt) / 2.2));
+  if (star && starK > 0) {
+    const f = ease(starK), sp = star.position, out = new THREE.Vector3(sp.x, 0, sp.z).normalize();
+    const camTo = new THREE.Vector3(sp.x - out.x*6.5, sp.y - .4, sp.z - out.z*6.5);
+    camera.position.lerp(camTo, f);
+    camera.lookAt(sp.x * f, 3 + (sp.y - 1.8 - 3) * f, sp.z * f);
+  } else camera.lookAt(0, 3, 0);
 
   // after forming: heart, beam, words, memories fade in
   const show = entered ? Math.max(0, Math.min(1, (t - t0 - 2.4) / 1.5)) : 0;
   heart.visible = show > 0;
   heart.scale.setScalar(show * (1 + Math.sin(t*3)*.04 + Math.max(0, Math.sin(t*3 - 1))*.04));
   heart.rotation.y = view.theta + Math.sin(t*.5) * .25;
+  if (star) {
+    star.material.opacity = show * (.75 + Math.sin(t*2.2)*.25);
+    const ss = (2.4 + Math.sin(t*2.2)*.35) * (1 + starK*.5); star.scale.set(ss, ss, 1);
+    const lt = starFound ? .95 : starK;
+    starLabel.material.opacity = show * lt; starLabel.position.y = star.position.y + 1.6 + Math.sin(t*.9)*.08;
+  }
   if (heartTitle) { heartTitle.material.opacity = show; heartTitle.position.y = 11.4 + heartTitle.scale.y/2 + Math.sin(t*.9)*.15; }
   for (let i=0;i<B;i++){ beamPos[i*3+1] = (beamPos[i*3+1] + dt*(1.5 + (i%5)*.3)) % 5; }
   beamGeo.attributes.position.needsUpdate = true;
   core.material.opacity = .7 + Math.sin(t*2)*.15;
 
-  words.children.forEach((s,i)=>{ s.material.opacity = show * .95; s.position.y = .5 + (i%2)*.6 + Math.sin(t + i)*.15; });
-  hearts.forEach(s=>{ const u = s.userData; u.a += dt*u.sp*.3; s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*.8+u.ph)*.4, Math.sin(u.a)*u.r); s.material.opacity = show*.85; });
+  const vis = show * (1 - starK);
+  words.children.forEach((s,i)=>{ s.material.opacity = vis * .95; s.position.y = .5 + (i%2)*.6 + Math.sin(t + i)*.15; });
+  hearts.forEach(s=>{ const u = s.userData; u.a += dt*u.sp*.3; s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*.8+u.ph)*.4, Math.sin(u.a)*u.r); s.material.opacity = vis*.85; });
   photos.forEach(s=>{ const u = s.userData; u.a += dt*.025;
     s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*.9+u.ph)*.35, Math.sin(u.a)*u.r);
-    s.material.opacity = show; });
+    s.material.opacity = vis; });
   memories.forEach(s=>{ const u = s.userData; u.a += dt*.04;
     s.position.set(Math.cos(u.a)*u.r, u.y + Math.sin(t*1.2+u.ph)*.25, Math.sin(u.a)*u.r);
-    s.material.opacity = show; const pulse = (isPhone?1.9:1.6) * (1 + Math.sin(t*2.5+u.ph)*.06); s.scale.set(pulse,pulse,1); });
+    s.material.opacity = vis; const pulse = (isPhone?1.9:1.6) * (1 + Math.sin(t*2.5+u.ph)*.06); s.scale.set(pulse,pulse,1); });
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
