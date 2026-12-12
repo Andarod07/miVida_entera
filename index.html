@@ -201,6 +201,7 @@ window.CONFIG = {
   // Fotos que flotan como polaroids. Pon tus fotos en la carpeta "fotos" con estos nombres
   // (si una foto no existe, se ve un espacio verde que dice "Tu foto aquí")
   // Para un VIDEO usa video en vez de src:  {video:"fotos/aventuras.mp4", texto:"Aventuras"}
+  // portada: imagen que se ve en la polaroid del video (iPhone no carga el video hasta que se reproduce)
   // Agrega sinSonido:true para que el video salga sin sonido (y la música de fondo sigue sonando)
   fotos: [
     {src:"fotos/NuestraPrimeraFoto.jpeg", texto:"Nuestra primera foto"},
@@ -208,9 +209,9 @@ window.CONFIG = {
     {src:"fotos/1.jpeg", texto:"Tú y yo"},
     {src:"fotos/Milugarfavorito.jpeg", texto:"Mi lugar favorito"},
     {src:"fotos/tuscaritas.jpeg", texto:"Tus caritas"},
-    {video:"fotos/nuestroHijito.mp4", texto:"Nuestro Hijito"},
+    {video:"fotos/nuestroHijito.mp4", portada:"fotos/nuestroHijito-portada.jpg", texto:"Nuestro Hijito"},
     {src:"fotos/Siemprejuntos.jpg", texto:"Siempre juntos"},
-    {video:"fotos/Parasiempre.mp4", texto:"Para siempre, mi deseo", sinSonido:true}  ],
+    {video:"fotos/Parasiempre.mp4", portada:"fotos/Parasiempre-portada.jpg", texto:"Para siempre, mi deseo", sinSonido:true}  ],
   // Tipos de burbuja especiales (tipo:"..."):
   //   canciones  -> la lista de canciones de arriba
   //   carta      -> una carta que se escribe sola. Usa \n para saltar de línea. firma = el final de la carta
@@ -564,8 +565,15 @@ function polaroidTex(img, n, caption, isVid, locked){
   if (img) {
     const iw = img.videoWidth || img.width, ih = img.videoHeight || img.height, k = Math.max(S/iw, S/ih);
     g.save(); g.beginPath(); g.rect(P,P,S,S); g.clip();
-    if (locked) g.filter = "blur(10px)";
-    g.drawImage(img, P + (S-iw*k)/2, P + (S-ih*k)/2, iw*k, ih*k); g.filter = "none"; g.restore();
+    if (locked) {
+      // blur that also works in Safari: shrink a lot, then scale back up smoothly
+      const shrink = (src, sw, sh, n) => { const c2 = document.createElement("canvas"); c2.width = c2.height = n; const g2 = c2.getContext("2d");
+        const k2 = Math.max(n/sw, n/sh); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high";
+        g2.drawImage(src, (n-sw*k2)/2, (n-sh*k2)/2, sw*k2, sh*k2); return c2; };
+      const tiny = shrink(shrink(img, iw, ih, 64), 64, 64, 14);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(tiny, P, P, S, S);
+      g.restore();
+    } else { g.drawImage(img, P + (S-iw*k)/2, P + (S-ih*k)/2, iw*k, ih*k); g.restore(); }
     if (isVid && !locked) {
       const cx = W/2, cy = P + S/2;
       g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(cx, cy, 34, 0, 6.283); g.fill();
@@ -604,7 +612,9 @@ const paintPhoto = s => { const u = s.userData, f = C.fotos[u.photo]; s.material
   const s = new THREE.Sprite(mat), h = isPhone ? 3.1 : 2.4; s.scale.set(h*256/312, h, 1);
   mat.rotation = (j % 2 ? 1 : -1) * (.05 + (j % 3) * .04);
   s.userData = {photo:j, a: j / C.fotos.length * Math.PI*2 + .9, r: 12.5 + (j % 2) * 2.5, y: 3.2 + (j % 3) * 1.1, ph: j * 1.7, h, loaded:false};
-  if (f.video) {
+  if (f.video && f.portada) {
+    const img = new Image(); img.onload = () => { s.userData.imgEl = img; s.userData.loaded = true; paintPhoto(s); }; img.src = f.portada;
+  } else if (f.video) {
     const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto";
     v.addEventListener("loadeddata", () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch(e){} }, {once:true});
     v.addEventListener("seeked", () => {
@@ -814,7 +824,7 @@ function openPhoto(j, loaded){
   ph.style.display = "";
   if (loaded && f.video) {
     ph.className = "ph vid"; ph.style.backgroundImage = ""; ph.innerHTML = "";
-    const v = document.createElement("video"); v.src = f.video; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.loop = true; v.setAttribute("loop", "");
+    const v = document.createElement("video"); if (f.portada) v.poster = f.portada; v.src = f.video; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.loop = true; v.setAttribute("loop", "");
     if (f.sinSonido) { v.muted = true; v.setAttribute("muted", ""); }
     v.addEventListener("play", () => { if (!v.muted && audio && !audio.paused) { audio.pause(); vidBg = true; } });
     ph.appendChild(v); v.play().catch(()=>{});
