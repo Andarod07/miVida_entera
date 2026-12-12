@@ -570,7 +570,7 @@ function polaroidTex(img, n, caption, isVid, locked){
       const shrink = (src, sw, sh, n) => { const c2 = document.createElement("canvas"); c2.width = c2.height = n; const g2 = c2.getContext("2d");
         const k2 = Math.max(n/sw, n/sh); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high";
         g2.drawImage(src, (n-sw*k2)/2, (n-sh*k2)/2, sw*k2, sh*k2); return c2; };
-      const tiny = shrink(shrink(img, iw, ih, 64), 64, 64, 14);
+      const tiny = shrink(shrink(shrink(img, iw, ih, 64), 64, 64, 16), 16, 16, 5);
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(tiny, P, P, S, S);
       g.restore();
     } else { g.drawImage(img, P + (S-iw*k)/2, P + (S-ih*k)/2, iw*k, ih*k); g.restore(); }
